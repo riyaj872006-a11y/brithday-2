@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Forever Valentine 💕</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --pink-light: #fce4ec;
+            --pink-mid: #f48fb1;
+            --pink-deep: #e91e8c;
+            --pink-hot: #d81b60;
+            --rose: #c62828;
+            --white: #fff;
+            --text-dark: #4a1942;
+            --text-mid: #7b3f6e;
+            --card-bg: rgba(255, 255, 255, 0.85);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--pink-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ════════════════════════════════════════
+     BACKGROUND HEART ANIMATION LAYER
+     Lives at z-index:-1, behind everything
+  ════════════════════════════════════════ */
+
+        /* Layer 1 — Canvas hearts (bottom-most, rising emoji) */
+        #hearts-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Layer 2 — CSS SVG hearts (pure CSS, infinite loops, behind all content) */
+        .bg-hearts-layer {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            /* same layer as canvas, behind z-index:1 content */
+        }
+
+        .bh {
+            position: absolute;
+            bottom: -80px;
+            opacity: 0;
+            animation: bhRise linear infinite;
+            will-change: transform, opacity;
+        }
+
+        /* SVG heart shape via clip-path */
+        .bh::before {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: currentColor;
+            clip-path: path('M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.661 3.68 2 6 2c1.983 0 3.952 1.066 5.002 2.768C12.048 3.063 14.016 2 16 2c2.32 0 5 1.661 5 5.191C21 11.293 15.63 16.052 12 21.593z');
+            border-radius: 50% 50% 0 0 / 60% 60% 40% 40%;
+        }
+
+        /* Depth tiers — far (small, slow, low opacity) */
+        .bh.far {
+            animation-duration: 18s;
+            opacity: 0;
+        }
+
+        .bh.mid {
+            animation-duration: 12s;
+            opacity: 0;
+        }
+
+        .bh.near {
+            animation-duration: 8s;
+            opacity: 0;
+        }
+
+        @keyframes bhRise {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateY(-48vh) rotate(15deg) scale(1.08);
+                opacity: 0.7;
+            }
+
+            92% {
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateY(-105vh) rotate(-10deg) scale(0.85);
+                opacity: 0;
+            }
+        }
+
+        /* Sway variants so they don't all go straight up */
+        @keyframes bhRiseSway {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 1;
+            }
+
+            25% {
+                transform: translateY(-25vh) translateX(18px) rotate(8deg) scale(1.05);
+            }
+
+            50% {
+                transform: translateY(-50vh) translateX(-12px) rotate(-6deg) scale(1.1);
+                opacity: 0.65;
+            }
+
+            75% {
+                transform: translateY(-75vh) translateX(20px) rotate(10deg) scale(1.0);
+            }
+
+            92% {
+                opacity: 0.2;
+            }
+
+            100% {
+                transform: translateY(-105vh) translateX(-8px) rotate(-5deg) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        @keyframes bhRiseSway2 {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+
+            8% {
+                opacity: 0.9;
+            }
+
+            33% {
+                transform: translateY(-33vh) translateX(-22px) rotate(-12deg) scale(1.06);
+            }
+
+            66% {
+                transform: translateY(-66vh) translateX(16px) rotate(8deg) scale(1.0);
+                opacity: 0.5;
+            }
+
+            92% {
+                opacity: 0.15;
+            }
+
+            100% {
+                transform: translateY(-105vh) translateX(-5px) rotate(4deg) scale(0.75);
+                opacity: 0;
+            }
+        }
+
+        /* ── PAGE SECTIONS ── */
+        .page {
+            display: none;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+            /* sits above the fixed background heart layers */
+            padding: 40px 20px;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* All direct children of .page (cards, layouts) stack above bg */
+        .page>* {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ═══════════════════════════════
+     PAGE 1 — LANDING / HI BEAUTIFUL
+  ═══════════════════════════════ */
+        #page-landing {
+            background: linear-gradient(160deg, #fce4ec 60%, #f8bbd0 100%);
+        }
+
+        .landing-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 36px 32px;
+            max-width: 680px;
+            width: 100%;
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            box-shadow: 0 8px 40px rgba(233, 30, 140, 0.15);
+            animation: floatIn .8s ease both;
+        }
+
+        .landing-text {
+            flex: 1;
+        }
+
+        .landing-text h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2rem, 6vw, 3rem);
+            color: var(--pink-deep);
+            margin-bottom: 12px;
+            line-height: 1.1;
+        }
+
+        .landing-text p {
+            color: var(--text-mid);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .landing-img {
+            width: 180px;
+            height: 160px;
+            border-radius: 18px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #f8bbd0, #fce4ec);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+
+        .landing-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ═══════════════════════════════
+     PAGE 2 — MEMORIES / PHOTO GRID
+  ═══════════════════════════════ */
+        #page-memories {
+            background: linear-gradient(160deg, #fce4ec 60%, #f8bbd0 100%);
+            align-items: stretch;
+            padding: 40px 24px;
+        }
+
+        .memories-layout {
+            display: flex;
+            gap: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            align-items: center;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            flex: 1;
+        }
+
+        .photo-frame {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8bbd0 0%, #fce4ec 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            transition: transform .3s ease;
+            cursor: pointer;
+        }
+
+        .photo-frame:hover {
+            transform: scale(1.04) rotate(1deg);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .memories-sidebar {
+            width: 200px;
+            flex-shrink: 0;
+        }
+
+        .memories-sidebar h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.4rem;
+            color: var(--pink-deep);
+            line-height: 1.05;
+            margin-bottom: 10px;
+        }
+
+        .memories-sidebar p {
+            color: var(--text-mid);
+            font-size: .9rem;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        /* ═══════════════════════════════
+     PAGE 3 — LOVE NOTE
+  ═══════════════════════════════ */
+        #page-lovenote {
+            background: linear-gradient(160deg, #fce4ec 60%, #f8bbd0 100%);
+        }
+
+        .note-layout {
+            display: flex;
+            gap: 28px;
+            max-width: 860px;
+            width: 100%;
+            align-items: center;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 40px rgba(233, 30, 140, 0.12);
+            animation: floatIn .8s ease both;
+        }
+
+        .note-text {
+            flex: 1;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem;
+            color: var(--text-dark);
+            line-height: 2;
+        }
+
+        .note-text p {
+            margin-bottom: 8px;
+        }
+
+        .note-sidebar {
+            width: 180px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .note-sidebar h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: var(--pink-deep);
+            line-height: 1.05;
+            margin-bottom: 10px;
+        }
+
+        .note-sidebar p {
+            color: var(--text-mid);
+            font-size: .85rem;
+            margin-bottom: 18px;
+        }
+
+        /* ═══════════════════════════════
+     PAGE 4 — I LOVE YOU / SURPRISE
+  ═══════════════════════════════ */
+        #page-surprise {
+            background: linear-gradient(160deg, #fce4ec 60%, #f8bbd0 100%);
+            text-align: center;
+        }
+
+        .surprise-heart {
+            font-size: 6rem;
+            animation: heartBeat 1.4s ease-in-out infinite;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        #page-surprise h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            color: var(--pink-deep);
+            margin-bottom: 16px;
+        }
+
+        #page-surprise p {
+            color: var(--text-mid);
+            font-size: 1.1rem;
+            margin-bottom: 28px;
+            max-width: 420px;
+        }
+
+        /* ═══════════════════════════════
+     PAGE 5 — QUIZ
+  ═══════════════════════════════ */
+        #page-quiz {
+            background: linear-gradient(160deg, #fce4ec 60%, #f8bbd0 100%);
+        }
+
+        .quiz-box {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 36px 32px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow: 0 8px 40px rgba(233, 30, 140, 0.15);
+            text-align: center;
+            animation: floatIn .8s ease both;
+        }
+
+        .quiz-box h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            color: var(--pink-deep);
+            margin-bottom: 20px;
+        }
+
+        #question {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 20px;
+            min-height: 50px;
+        }
+
+        #options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-opt {
+            background: var(--pink-light);
+            border: 2px solid var(--pink-mid);
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all .25s;
+            color: var(--text-dark);
+            font-family: 'Lato', sans-serif;
+        }
+
+        .quiz-opt:hover {
+            background: var(--pink-mid);
+            color: #fff;
+            transform: scale(1.02);
+        }
+
+        #win-box {
+            display: none;
+            text-align: center;
+        }
+
+        #win-box h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--pink-deep);
+        }
+
+        /* ═══════════════════════════════
+     PAGE 6 — FOREVER & ALWAYS
+  ═══════════════════════════════ */
+        #page-forever {
+            background: linear-gradient(160deg, #fce4ec 60%, #f8bbd0 100%);
+        }
+
+        .forever-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 700px;
+            width: 100%;
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            box-shadow: 0 8px 40px rgba(233, 30, 140, 0.15);
+            animation: floatIn .8s ease both;
+        }
+
+        .forever-img {
+            width: 220px;
+            height: 220px;
+            border-radius: 18px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #f8bbd0, #fce4ec);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+        }
+
+        .forever-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .forever-text h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.4rem;
+            color: var(--pink-deep);
+            margin-bottom: 14px;
+        }
+
+        .forever-text p {
+            color: var(--text-mid);
+            font-size: .95rem;
+            line-height: 1.75;
+            margin-bottom: 8px;
+        }
+
+        /* ── BUTTONS ── */
+        .btn-pink {
+            background: linear-gradient(135deg, var(--pink-deep), var(--pink-hot));
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 28px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Lato', sans-serif;
+            font-weight: 700;
+            box-shadow: 0 4px 18px rgba(216, 27, 96, 0.35);
+            transition: transform .2s, box-shadow .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-pink:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 28px rgba(216, 27, 96, 0.45);
+        }
+
+        .btn-pink:active {
+            transform: scale(.97);
+        }
+
+        /* ── KEYFRAME ANIMATIONS ── */
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes heartBeat {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            14% {
+                transform: scale(1.15);
+            }
+
+            28% {
+                transform: scale(1);
+            }
+
+            42% {
+                transform: scale(1.1);
+            }
+
+            70% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ── MUSIC PLAYER ── */
+        #music-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--pink-deep);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 18px rgba(216, 27, 96, 0.4);
+            transition: transform .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #music-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* responsive tweaks */
+        @media (max-width: 640px) {
+
+            .landing-card,
+            .note-layout,
+            .forever-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .landing-img {
+                width: 130px;
+                height: 115px;
+            }
+
+            .memories-layout {
+                flex-direction: column;
+            }
+
+            .memories-sidebar {
+                width: 100%;
+                text-align: center;
+            }
+
+            .note-sidebar {
+                width: 100%;
+                text-align: center;
+            }
+
+            .forever-img {
+                width: 160px;
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ════════════════════════════════════════════════
+     BACKGROUND HEART LAYER — z-index:0, fixed, behind
+     all page content (z-index:1+). This layer shows
+     through every page continuously.
+════════════════════════════════════════════════ -->
+    <div class="bg-hearts-layer" id="bg-hearts-layer"></div>
+
+    <!-- Canvas layer for rising emoji hearts (z-index:0) -->
+    <canvas id="hearts-canvas"></canvas>
+
+    <!-- Music toggle -->
+    <button id="music-toggle" title="Toggle music">🎵</button>
+
+    <!-- ════════════════════════════════
+     PAGE 1 — HI BEAUTIFUL
+════════════════════════════════ -->
+    <section class="page active" id="page-landing">
+        <div class="landing-card">
+            <div class="landing-text">
+                <h1>Hiii My Beautiful🤗</h1>
+                <p>Happy Birthday to the cutest troublemaker in my life! 🎉❤️ <em>"us"</em>.</p>
+                <button class="btn-pink" onclick="goTo('page-memories')">Open Memories ✨</button>
+            </div>
+            <div class="landing-img"><img src="img7.jpg" alt=""></div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 2 — OUR MOMENTS
+════════════════════════════════ -->
+    <section class="page" id="page-memories">
+        <div class="memories-layout">
+            <div class="photo-grid">
+                <div class="photo-frame"><img src="img1 (1).jpg" alt=""></div>
+                <div class="photo-frame"><img src="img1 (2).jpg" alt=""></div>
+                <div class="photo-frame"><img src="img1 (3).jpg" alt=""></div>
+                <div class="photo-frame"><img src="img1 (4).jpg" alt=""></div>
+                <div class="photo-frame"><img src="img1 (5).jpg" alt=""></div>
+                <div class="photo-frame"><img src="img1 (6).jpg" alt=""></div>
+            </div>
+            <div class="memories-sidebar">
+                <h2>Your<br>Beauti🫠</h2>
+                <p>Every picture tells a story of beauti and my happyns😊</p>
+                <button class="btn-pink" onclick="goTo('page-lovenote')">Read My Heart 📖</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 3 — A LOVE NOTE
+════════════════════════════════ -->
+    <section class="page" id="page-lovenote">
+        <div class="note-layout">
+            <div class="note-text">
+                <p>My futur child mom🤭</p>
+                <p>You make my life brighter every single day, and I'm so grateful to have you. I hope your birthday is
+                    filled with love, laughter, and everything that makes you smile.</p>
+                <p> Wishing you endless happiness today and always...</p>
+                <p>I love you so much. & Happy Birthday, beautiful! 💖🥰 [your Phakk🐥]</p>
+            </div>
+            <div class="note-sidebar">
+                <h2>A<br>Love<br>Note</h2>
+                <p>A few words from the bottom of my heart.</p>
+                <button class="btn-pink" onclick="goTo('page-surprise')">Wait… Surprise! 🎁</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 4 — I LOVE YOU
+════════════════════════════════ -->
+    <section class="page" id="page-surprise">
+        <span class="surprise-heart">💗🐣</span>
+        <h1>Happy Brithday phakki🐣🎆!</h1>
+        <button class="btn-pink" onclick="goTo('page-quiz')">The End? 💕</button>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 5 — QUIZ
+════════════════════════════════ -->
+    <section class="page" id="page-quiz">
+        <div class="quiz-box">
+            <div id="win-box">
+                <h2 style="font-family:'Dancing Script',cursive;font-size:2rem;color:var(--pink-deep)">
+                    💕 You hold the key to my heart! 💕
+                </h2>
+                <p style="color:var(--text-mid);margin:16px 0">Perfect! 🌟</p>
+                <button class="btn-pink" onclick="goTo('page-forever')">Continue ➜</button>
+            </div>
+            <div id="quiz-content">
+                <h2>💬 A little quiz about us…💥</h2>
+                <div id="question"></div>
+                <div id="options"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 6 — FOREVER & ALWAYS
+════════════════════════════════ -->
+    <section class="page" id="page-forever">
+        <div class="forever-card">
+            <div class="forever-img"> <img src="img8.jpg" alt=""></div>
+            <div class="forever-text">
+                <h2>Forever &amp; Always</h2>
+                <p>You are the melody my heart loves to sing,✨The sunshine that makes my world bloom each spring.💫May your smile shine brighter than the stars above,
+                    And may your heart always be wrapped in love.</p>
+                <p>I love you more than words can say: today, tomorrow, and for all the lifetimes to come. You're my
+                    everything. I hope this brought a smile to your face.</p>
+                <p><em>Ami tumake nun ar motho valobashi🤗</em></p>
+                <br>
+                <button class="btn-pink" onclick="goTo('page-landing')">Back to Start 🔄</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* ════════════════════════════════════════════════════════
+           BACKGROUND HEART ANIMATION ENGINE
+           Generates 40 CSS-animated SVG heart <div>s and injects
+           them into #bg-hearts-layer which is position:fixed,
+           z-index:0 — permanently behind all page content.
+           Hearts are divided into 3 depth tiers with different:
+           • sizes (far=small, near=large)
+           • speeds (far=slow, near=fast)
+           • opacities (far=faint, near=vivid)
+           • sway animations (3 variants for natural movement)
+           • staggered delays so the screen is never empty
+        ════════════════════════════════════════════════════════ */
+
+        (function buildBgHearts() {
+            const layer = document.getElementById('bg-hearts-layer');
+            const colors = [
+                '#e91e8c', '#f06292', '#ec407a', '#f48fb1',
+                '#ad1457', '#ff80ab', '#ff4081', '#c2185b',
+                '#f8bbd0', '#fce4ec', '#d81b60', '#e040fb',
+            ];
+            const animations = ['bhRise', 'bhRiseSway', 'bhRiseSway2'];
+
+            // Config per tier
+            const tiers = [
+                { count: 16, sizeMin: 10, sizeMax: 22, durMin: 16, durMax: 24, opMin: 0.10, opMax: 0.22 }, // far
+                { count: 14, sizeMin: 22, sizeMax: 38, durMin: 10, durMax: 16, opMin: 0.22, opMax: 0.40 }, // mid
+                { count: 10, sizeMin: 38, sizeMax: 60, durMin: 6, durMax: 11, opMin: 0.38, opMax: 0.60 }, // near
+            ];
+
+            // SVG heart path scaled to a 24×24 viewBox
+            // Using a pure-CSS clip-path approach instead
+            tiers.forEach(tier => {
+                for (let i = 0; i < tier.count; i++) {
+                    const size = rand(tier.sizeMin, tier.sizeMax);
+                    const dur = rand(tier.durMin, tier.durMax);
+                    const delay = rand(0, dur);          // stagger: start at random phase
+                    const left = rand(0, 100);          // horizontal %
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const anim = animations[Math.floor(Math.random() * animations.length)];
+                    const opacity = rand(tier.opMin, tier.opMax);
+
+                    const el = document.createElement('div');
+                    el.style.cssText = `
+        position: absolute;
+        left: ${left}%;
+        bottom: -${size * 2}px;
+        width: ${size}px;
+        height: ${size}px;
+        color: ${color};
+        opacity: 0;
+        animation: ${anim} ${dur.toFixed(2)}s ${delay.toFixed(2)}s ease-in-out infinite;
+        will-change: transform, opacity;
+      `;
+
+                    // Heart shape via inline SVG as background
+                    el.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='${encodeURIComponent(color)}' d='M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.661 3.68 2 6 2c1.983 0 3.952 1.066 5.002 2.768C12.048 3.063 14.016 2 16 2c2.32 0 5 1.661 5 5.191C21 11.293 15.63 16.052 12 21.593z'/%3E%3C/svg%3E")`;
+                    el.style.backgroundSize = 'contain';
+                    el.style.backgroundRepeat = 'no-repeat';
+
+                    // Override opacity through animation (start at 0, peak at opMin–opMax)
+                    // We inject a unique keyframe so each heart has its own opacity peak
+                    const id = `bh${i}_${Math.random().toString(36).slice(2, 6)}`;
+                    el.style.animationName = id;
+
+                    const style = document.createElement('style');
+                    const swayX1 = rand(-30, 30), swayX2 = rand(-25, 25), swayX3 = rand(-20, 20);
+                    const rot1 = rand(-18, 18), rot2 = rand(-12, 12);
+                    style.textContent = `
+        @keyframes ${id} {
+          0%   { transform: translateY(0)     translateX(0px)        rotate(0deg)     scale(1);    opacity: 0;          }
+          8%   { opacity: ${opacity.toFixed(2)}; }
+          30%  { transform: translateY(-30vh)  translateX(${swayX1}px) rotate(${rot1}deg) scale(1.06); }
+          55%  { transform: translateY(-55vh)  translateX(${swayX2}px) rotate(${rot2 * -1}deg) scale(1.1);  opacity: ${(opacity * 0.8).toFixed(2)}; }
+          80%  { transform: translateY(-80vh)  translateX(${swayX3}px) rotate(${rot1 * 0.5}deg) scale(0.95); }
+          92%  { opacity: ${(opacity * 0.3).toFixed(2)}; }
+          100% { transform: translateY(-108vh) translateX(0px)        rotate(0deg)     scale(0.8);  opacity: 0;          }
+        }
+      `;
+                    document.head.appendChild(style);
+                    layer.appendChild(el);
+                }
+            });
+
+            function rand(min, max) { return min + Math.random() * (max - min); }
+        })();
+
+        /* ════════════════════════════════════════════════════════
+           CANVAS LAYER — Rising emoji hearts (second visual layer,
+           also z-index:0, behind page content)
+        ════════════════════════════════════════════════════════ */
+        const canvas = document.getElementById('hearts-canvas');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        function createHeart() {
+            hearts.push({
+                x: Math.random() * canvas.width,
+                y: canvas.height + 20,
+                size: 8 + Math.random() * 18,
+                speed: 0.5 + Math.random() * 1.0,
+                opacity: 0.25 + Math.random() * 0.45,
+                swing: Math.random() * 3 - 1.5,
+                angle: 0,
+                emoji: ['❤️', '💕', '💗', '💖', '💓', '🩷', '💝'][Math.floor(Math.random() * 7)]
+            });
+        }
+
+        function drawCanvasHeart(h) {
+            ctx.save();
+            ctx.globalAlpha = h.opacity;
+            ctx.font = `${h.size}px serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(h.emoji, h.x, h.y);
+            ctx.restore();
+        }
+
+        function animateCanvasHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Spawn rate: one new heart roughly every 60 frames
+            if (Math.random() < 0.045) createHeart();
+            hearts = hearts.filter(h => h.y > -40);
+            hearts.forEach(h => {
+                h.y -= h.speed;
+                h.x += Math.sin(h.angle) * h.swing;
+                h.angle += 0.04;
+                drawCanvasHeart(h);
+            });
+            requestAnimationFrame(animateCanvasHearts);
+        }
+        animateCanvasHearts();
+
+        /* ════════════════════════════════════════
+           PAGE TRANSITIONS — smooth fade + floatIn
+        ════════════════════════════════════════ */
+        function goTo(id) {
+            const current = document.querySelector('.page.active');
+            const next = document.getElementById(id);
+            if (!next || current === next) return;
+
+            // Fade out current
+            current.style.transition = 'opacity 0.4s ease';
+            current.style.opacity = '0';
+
+            setTimeout(() => {
+                current.classList.remove('active');
+                current.style.opacity = '';
+                current.style.transition = '';
+
+                next.classList.add('active');
+                // Re-trigger floatIn on cards inside the new page
+                next.querySelectorAll('.landing-card,.memories-layout,.note-layout,.quiz-box,.forever-card').forEach(el => {
+                    el.style.animation = 'none';
+                    void el.offsetWidth; // reflow
+                    el.style.animation = '';
+                });
+
+                // Fade in new page
+                next.style.opacity = '0';
+                next.style.transition = 'opacity 0.4s ease';
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        next.style.opacity = '1';
+                        setTimeout(() => { next.style.opacity = ''; next.style.transition = ''; }, 420);
+                    });
+                });
+
+                window.scrollTo(0, 0);
+                if (id === 'page-quiz') initQuiz();
+                if (id === 'page-surprise') launchConfetti();
+            }, 400);
+        }
+
+        /* ════════════════════════════════
+           CONFETTI BURST (page 4)
+        ════════════════════════════════ */
+        function launchConfetti() {
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    const size = 6 + Math.random() * 10;
+                    el.style.cssText = `
+        position:fixed;
+        top:-20px;
+        left:${Math.random() * 100}vw;
+        width:${size}px; height:${size}px;
+        border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+        background: hsl(${Math.random() * 60 + 320},80%,${55 + Math.random() * 20}%);
+        animation: confettiFall ${1.5 + Math.random() * 2}s linear forwards;
+        pointer-events:none;
+        z-index:200;
+      `;
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 4000);
+                }, i * 55);
+            }
+        }
+
+        /* ════════════════════════════════
+           QUIZ ENGINE
+        ════════════════════════════════ */
+        const quizData = [
+            {
+                q: "What's our favorite thing to do together? 💑",
+                a: "Everything & nothing",
+                opts: ["Shopping alone", "Everything & nothing", "Watching TV separately", "Ignoring each other"]
+            },
+            {
+                q: "What was your first feeling when you saw me? 👀",
+                a: "My heart skipped a beat",
+                opts: ["Indifferent", "Confused", "My heart skipped a beat", "Nothing special"]
+            },
+            {
+                q: "How long will I love you? 💕",
+                a: "Forever & beyond",
+                opts: ["A year maybe", "Until I'm bored", "Forever & beyond", "Hard to say"]
+            },
+        ];
+        let qIndex = 0;
+
+        function initQuiz() {
+            qIndex = 0;
+            document.getElementById('win-box').style.display = 'none';
+            document.getElementById('quiz-content').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (qIndex >= quizData.length) {
+                document.getElementById('quiz-content').style.display = 'none';
+                document.getElementById('win-box').style.display = 'block';
+                return;
+            }
+            const data = quizData[qIndex];
+            document.getElementById('question').innerText = data.q;
+            const optDiv = document.getElementById('options');
+            optDiv.innerHTML = '';
+            data.opts.forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'quiz-opt';
+                b.innerText = opt;
+                b.onclick = () => {
+                    if (opt === data.a) {
+                        qIndex++;
+                        showQuestion();
+                    } else {
+                        b.innerText = 'Try again, Love! 💔';
+                        b.style.background = '#fcc';
+                        setTimeout(() => { b.innerText = opt; b.style.background = ''; }, 1000);
+                    }
+                };
+                optDiv.appendChild(b);
+            });
+        }
+
+        /* ════════════════════════════════
+           AMBIENT MUSIC TOGGLE
+        ════════════════════════════════ */
+        let audioCtx, playing = false;
+        document.getElementById('music-toggle').addEventListener('click', () => {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                playAmbient();
+            } else {
+                playing ? audioCtx.suspend() : audioCtx.resume();
+            }
+            playing = !playing;
+            document.getElementById('music-toggle').textContent = playing ? '🔇' : '🎵';
+        });
+
+        function playAmbient() {
+            const notes = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
+            playing = true;
+            function playNote() {
+                if (!playing) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine';
+                osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.07, audioCtx.currentTime + 0.35);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2.0);
+                osc.start(); osc.stop(audioCtx.currentTime + 2.1);
+                setTimeout(playNote, 900 + Math.random() * 1100);
+            }
+            playNote();
+        }
+    </script>
+</body>
+
+</html>
